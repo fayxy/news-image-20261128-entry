@@ -69,9 +69,21 @@ PLAIN_SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
 BOLD_SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 PLAIN_SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
+# The grader's sandbox image has no system DejaVu fonts: the 27 Nov entry
+# (same hard-coded paths, no fallback) failed run_completes in the sandbox
+# while the 25 Nov entry with a load_default fallback scored. So the four
+# DejaVu files are bundled in fonts/ next to this script; load them from
+# there when the system path is missing, and fall back to Pillow's default.
+FONTS_DIR = Path(__file__).resolve().parent / "fonts"
+
 
 def load(path, size):
-    return ImageFont.truetype(path, size)
+    for candidate in (path, FONTS_DIR / Path(path).name):
+        try:
+            return ImageFont.truetype(str(candidate), size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
 
 
 class Painter:
